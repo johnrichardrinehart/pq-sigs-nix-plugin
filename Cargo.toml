@@ -1,0 +1,56 @@
+[package]
+name = "pq-sig"
+version = "0.1.0"
+edition = "2021"
+description = "Post-quantum signature verification for Nix binary caches using ML-DSA (FIPS-204)"
+
+[lib]
+name = "pq_sig"
+# By default only produce rlib (for use as a library)
+# The cdylib is only built when building the standalone pq-sig-nix-plugin package
+crate-type = ["rlib"]
+
+[[bin]]
+name = "pq-sig-nix"
+path = "src/bin/pq-sig-nix.rs"
+
+[dependencies]
+# ML-DSA (Dilithium) implementation - FIPS-204 compliant
+# Pure Rust, constant-time, no unsafe
+fips204 = "0.4"
+
+# Ed25519 for verifying PQ public key signatures (bootstrap trust)
+ed25519-dalek = { version = "2", features = ["std"] }
+
+# Base64 encoding/decoding for signature transport
+base64 = "0.22"
+
+# Error handling
+thiserror = "2"
+anyhow = "1"
+
+# CLI argument parsing
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+
+# C++ interop for Nix plugin
+cxx = "1"
+
+# Library constructor for plugin initialization (runs when .so is loaded)
+ctor = "0.4"
+
+[build-dependencies]
+cxx-build = "1"
+pkg-config = "0.3"
+
+[dev-dependencies]
+# For generating test keys
+rand = "0.8"
+
+[features]
+default = []
+# Enabled by build.rs for Nix 2.32+ which requires nix_plugin_entry() export
+nix_plugin_entry = []
+# Enabled when building pq-sig as a standalone Nix plugin (exports nix_plugin_entry symbol)
+# This feature should NOT be enabled when pq-sig is used as a library dependency
+pq_sig_plugin = []
